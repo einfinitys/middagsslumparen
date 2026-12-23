@@ -26,6 +26,14 @@ for (const f of fs.readdirSync(path.join(root, "public")).filter(n => n.endsWith
   catch (e) { bad("syntax i " + f + ": " + e.message); }
 }
 
+// Koden som körs hos Cloudflare (src/) har inga syntaxfel
+for (const f of fs.readdirSync(path.join(root, "src")).filter(n => n.endsWith(".js"))) {
+  try {
+    require("node:child_process").execFileSync(process.execPath, ["--input-type=module", "--check"], { input: fs.readFileSync(path.join(root, "src", f)), stdio: ["pipe", "ignore", "pipe"] });
+    ok("syntax: src/" + f);
+  } catch (e) { bad("syntax i src/" + f + ": " + e.stderr); }
+}
+
 // 4. Testerna
 for (const t of fs.readdirSync(path.join(root, "tests")).filter(n => n.endsWith(".test.js"))) {
   try { require(path.join(root, "tests", t)); ok("test: " + t); }

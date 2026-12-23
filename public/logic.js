@@ -34,4 +34,49 @@ function sakerLank(text) {
   }
 }
 
-if (typeof module !== "undefined") module.exports = { valjRatt, laggTill, taBort, sakerLank };
+// Gör en ändring i den gemensamma listan. data = { ratter: [], recept: {} }
+// Ger tillbaka en ny lista, eller kastar ett fel med en förklaring.
+function andra(data, andring) {
+  let ratter = [...data.ratter];
+  const recept = { ...data.recept };
+  const namnet = v => {
+    const rent = String(v || "").trim();
+    if (rent.length > 100 || rent === "__proto__") throw new Error("Namnet går inte att använda.");
+    return rent;
+  };
+  const sparaRecept = (ratt, r) => {
+    const text = String((r && r.text) || "").trim();
+    const lank = sakerLank((r && r.lank) || "");
+    if (lank === null) throw new Error("Länken ser inte rätt ut.");
+    if (text.length > 5000 || lank.length > 1000) throw new Error("Receptet är för långt.");
+    if (text || lank) recept[ratt] = { text, lank };
+    else delete recept[ratt];
+  };
+  const nyRatt = v => {
+    const namn = namnet(v);
+    if (namn && !ratter.includes(namn)) ratter = laggTill(ratter, namn);
+    return namn;
+  };
+
+  if (andring.typ === "laggTill") {
+    nyRatt(andring.namn);
+  } else if (andring.typ === "taBort") {
+    ratter = taBort(ratter, ratter.indexOf(andring.namn));
+    if (!ratter.includes(andring.namn)) delete recept[andring.namn];
+  } else if (andring.typ === "recept") {
+    if (!ratter.includes(andring.ratt)) throw new Error("Rätten finns inte längre.");
+    sparaRecept(andring.ratt, andring);
+  } else if (andring.typ === "flytta") {
+    // Lägger bara till det som saknas, skriver aldrig över.
+    for (const v of Array.isArray(andring.ratter) ? andring.ratter : []) {
+      const namn = nyRatt(v);
+      if (namn && !Object.hasOwn(recept, namn) && andring.recept && Object.hasOwn(andring.recept, namn)) sparaRecept(namn, andring.recept[namn]);
+    }
+  } else {
+    throw new Error("Okänd ändring.");
+  }
+  if (ratter.length > 200) throw new Error("Listan är full.");
+  return { ratter, recept };
+}
+
+if (typeof module !== "undefined") module.exports = { valjRatt, laggTill, taBort, sakerLank, andra };

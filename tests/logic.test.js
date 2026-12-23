@@ -1,5 +1,5 @@
 const assert = require("node:assert");
-const { valjRatt, laggTill, taBort, sakerLank } = require("../public/logic.js");
+const { valjRatt, laggTill, taBort, sakerLank, andra } = require("../public/logic.js");
 
 // valjRatt
 assert.strictEqual(valjRatt([], "x"), null);
@@ -23,5 +23,19 @@ assert.strictEqual(sakerLank("http://example.com/a"), "http://example.com/a");
 assert.strictEqual(sakerLank("javascript:alert(1)"), null);
 assert.strictEqual(sakerLank("data:text/html,hej"), null);
 assert.strictEqual(sakerLank("inte en länk"), null);
+
+// andra
+const bas = { ratter: ["A"], recept: {} };
+assert.deepStrictEqual(andra(bas, { typ: "laggTill", namn: " B " }).ratter, ["A", "B"]);
+assert.deepStrictEqual(andra(bas, { typ: "laggTill", namn: "A" }).ratter, ["A"]);
+const med = andra(bas, { typ: "recept", ratt: "A", text: "Koka", lank: "" });
+assert.strictEqual(med.recept.A.text, "Koka");
+assert.deepStrictEqual(andra(med, { typ: "taBort", namn: "A" }), { ratter: [], recept: {} });
+assert.deepStrictEqual(andra(med, { typ: "taBort", namn: "finns inte" }), med);
+assert.strictEqual(andra(med, { typ: "flytta", ratter: ["A"], recept: { A: { text: "Ny" } } }).recept.A.text, "Koka");
+assert.throws(() => andra(bas, { typ: "recept", ratt: "A", lank: "javascript:alert(1)" }));
+assert.throws(() => andra(bas, { typ: "laggTill", namn: "__proto__" }));
+assert.throws(() => andra(bas, { typ: "annat" }));
+assert.deepStrictEqual(bas, { ratter: ["A"], recept: {} });
 
 console.log("Tester: OK");

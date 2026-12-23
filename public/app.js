@@ -1,24 +1,45 @@
-// Webbläsardelen: knappar, lista och sparande. Logiken finns i logic.js.
-const STARTRATTER = ["Tacos", "Pasta pesto", "Köttbullar med potatismos", "Linssoppa", "Lax i ugn"];
-let ratter = STARTRATTER;
-try {
-  const sparad = JSON.parse(localStorage.getItem("ratter"));
-  if (Array.isArray(sparad)) ratter = sparad;
-} catch (e) {}
-
-// Recepten sparas för sig: { "Tacos": { text, lank } }
+// Webbläsardelen: knappar, lista och recept. Listan hämtas från Cloudflare.
+let ratter = [];
 let recept = {};
-try {
-  const sparade = JSON.parse(localStorage.getItem("recept"));
-  if (sparade && typeof sparade === "object") recept = sparade;
-} catch (e) {}
 let oppen = "";
 
 const $ = id => document.getElementById(id);
 const harRecept = ratt => Object.hasOwn(recept, ratt);
+const las = nyckel => { try { return localStorage.getItem(nyckel); } catch (e) { return null; } };
+const skriv = (nyckel, varde) => { try { localStorage.setItem(nyckel, varde); } catch (e) {} };
 
-function sparaRecept() {
-  try { localStorage.setItem("recept", JSON.stringify(recept)); return true; } catch (e) { return false; }
+function uppdatera(data) {
+  ratter = data.ratter;
+  recept = data.recept;
+  visa();
+}
+
+async function hamta() {
+  try {
+    const svar = await fetch("/api/lista");
+    if (!svar.ok) throw new Error();
+    uppdatera(await svar.json());
+    $("status").textContent = "";
+  } catch (e) {
+    $("status").textContent = "Kunde inte hämta listan. Ladda om sidan.";
+  }
+}
+
+// Skickar en ändring. Ger "" om det gick bra, annars en förklaring.
+async function skicka(andring) {
+  const kod = las("kod") || prompt("Skriv den gemensamma koden för att ändra:");
+  if (!kod) return "Ingen kod angiven, inget ändrades.";
+  try {
+    const svar = await fetch("/api/lista", { method: "POST", body: JSON.stringify({ kod, andring }) });
+    const data = await svar.json();
+    if (svar.status === 401) skriv("kod", "");
+    if (!svar.ok) return data.fel || "Det gick inte att spara.";
+    skriv("kod", kod);
+    uppdatera(data);
+    return "";
+  } catch (e) {
+    return "Det gick inte att spara. Kontrollera uppkopplingen.";
+  }
 }
 
 // En knapp med rättens namn som öppnar receptet.
@@ -45,21 +66,14 @@ function visaRecept(ratt) {
 }
 
 function visa() {
-  try { localStorage.setItem("ratter", JSON.stringify(ratter)); } catch (e) {}
-  $("lista").replaceChildren(...ratter.map((ratt, i) => {
+  $("lista").replaceChildren(...ratter.map(ratt => {
     const li = document.createElement("li");
     const knapp = document.createElement("button");
     knapp.textContent = "✕";
     knapp.setAttribute("aria-label", "Ta bort " + ratt);
-    knapp.onclick = () => {
-      const kvar = taBort(ratter, i);
-      if (harRecept(ratt) && !kvar.includes(ratt)) {
-        if (!confirm("Ta bort " + ratt + " och dess recept?")) return;
-        delete recept[ratt];
-        sparaRecept();
-      }
-      ratter = kvar;
-      visa();
+    knapp.onclick = async () => {
+      if (harRecept(ratt) && !confirm("Ta bort " + ratt + " och dess recept för alla?")) return;
+      $("status").textContent = await skicka({ typ: "taBort", namn: ratt });
     };
     const namn = rattKnapp(ratt);
     if (harRecept(ratt)) namn.dataset.recept = "ja";
@@ -74,34 +88,39 @@ $("slumpa").onclick = () => {
   $("tips").hidden = !val;
 };
 
-$("receptform").onsubmit = e => {
+$("form").onsubmit = async e => {
   e.preventDefault();
-  const text = $("recepttext").value.trim();
-  const lank = sakerLank($("receptlank").value);
-  if (lank === null) {
+  const fel = await skicka({ typ: "laggTill", namn: $("ny").value });
+  if (!fel) $("ny").value = "";
+  $("status").textContent = fel;
+};
+
+$("receptform").onsubmit = async e => {
+  e.preventDefault();
+  if (sakerLank($("receptlank").value) === null) {
     $("receptfel").textContent = "Länken ser inte rätt ut. Den ska vara en webbadress.";
     return;
   }
-  const fore = recept[oppen];
-  const fanns = harRecept(oppen);
-  if (text || lank) recept[oppen] = { text, lank };
-  else delete recept[oppen];
-  if (!sparaRecept()) {
-    if (fanns) recept[oppen] = fore; else delete recept[oppen];
-    $("receptfel").textContent = "Det gick inte att spara i den här webbläsaren.";
-    return;
-  }
-  $("receptruta").close();
-  visa();
+  const fel = await skicka({ typ: "recept", ratt: oppen, text: $("recepttext").value, lank: $("receptlank").value });
+  if (fel) $("receptfel").textContent = fel;
+  else $("receptruta").close();
 };
 
 $("stang").onclick = () => $("receptruta").close();
 
-$("form").onsubmit = e => {
-  e.preventDefault();
-  ratter = laggTill(ratter, $("ny").value);
-  $("ny").value = "";
-  visa();
+// Rätter och recept som sparats på den här enheten tidigare kan flyttas över en gång.
+function gamla(nyckel) {
+  try { return JSON.parse(las(nyckel)); } catch (e) { return null; }
+}
+if ((gamla("ratter") || gamla("recept")) && !las("flyttad")) $("flytta").hidden = false;
+$("flytta").onclick = async () => {
+  const sparade = gamla("recept") || {};
+  const namn = Array.isArray(gamla("ratter")) ? gamla("ratter") : Object.keys(sparade);
+  const fel = await skicka({ typ: "flytta", ratter: namn, recept: sparade });
+  $("status").textContent = fel || "Klart, dina sparade rätter finns nu i den gemensamma listan.";
+  if (!fel) { skriv("flyttad", "ja"); $("flytta").hidden = true; }
 };
 
-visa();
+// Hämta på nytt när man kommer tillbaka till sidan.
+document.addEventListener("visibilitychange", () => { if (!document.hidden) hamta(); });
+hamta();

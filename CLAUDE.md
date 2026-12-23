@@ -19,6 +19,7 @@
 - `public/style.css`: utseende
 - `public/logic.js`: ren logik utan webbläsarkod (testbar)
 - `public/app.js`: knappar, lista och sparande i webbläsaren
+- `src/index.js`: körs hos Cloudflare och sparar den gemensamma listan (hemligheten `KOD`)
 - `tests/`: tester av logiken
 - `scripts/check.js`: kontroll som körs före push
 - `wrangler.jsonc`: Cloudflare-inställningar

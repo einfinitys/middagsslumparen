@@ -1,11 +1,13 @@
 # Middagsslumparen
 
-En liten webbsida som slumpar fram vad du ska äta till middag. Du kan lägga till och ta bort egna rätter och skriva recept till dem (text och länk). Allt sparas i webbläsaren.
+En liten webbsida som slumpar fram vad du ska äta till middag. Du kan lägga till och ta bort egna rätter och skriva recept till dem (text och länk). Listan är gemensam för alla enheter. Alla med adressen kan se den, men för att ändra krävs en gemensam kod.
 
 **Live:** https://middagsslumparen.einfinitys.workers.dev/
 
 ## Struktur
 - `public/`: själva sidan (`index.html`, `style.css`, `logic.js`, `app.js`)
+- `src/index.js`: körs hos Cloudflare och sparar den gemensamma listan (Durable Object `Lista`)
+- Hemlighet i Cloudflare: `KOD` (värdet läggs aldrig i repot), både för sidan och för Previews Base
 - `tests/` och `scripts/check.js`: kontroll som körs före varje push (`node scripts/check.js`)
 - `wrangler.jsonc`: talar om för Cloudflare att `public/` ska publiceras
 - `CLAUDE.md`: spelregler för hur vi bygger
@@ -22,9 +24,11 @@ Byggs med vibe kodning: ändringar beskrivs i chatten med Claude, som skriver ko
 - [ ] Veckomeny som slumpar måndag till söndag
 - [ ] Fler starträtter
 - [ ] Bild till receptet
-- [ ] Säkerhetskopia eller flytt av rätter och recept mellan enheter
+- [x] Gemensam lista mellan enheter
+- [ ] Säkerhetskopia av den gemensamma listan
 
 ## Ändringslogg
+- 2026-12-23: Gemensam lista och recept för alla enheter, med kod för att ändra.
 - 2026-12-23: Recept: klicka på en rätt och spara text och länk.
 - 2026-12-23: Rättade provadressen: lade till `previews` i `wrangler.jsonc`.
 - 2026-12-23: Ny struktur: sidan delad i flera filer, tester, kontrollskript och projektregler.
