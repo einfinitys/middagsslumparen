@@ -23,5 +23,6 @@ Byggs med vibe kodning: ändringar beskrivs i chatten med Claude, som skriver ko
 - [ ] Fler starträtter
 
 ## Ändringslogg
+- 2026-12-23: Rättade provadressen: lade till `previews` i `wrangler.jsonc`.
 - 2026-12-23: Ny struktur: sidan delad i flera filer, tester, kontrollskript och projektregler.
 - 2026-12-16: Första versionen publicerad.
