@@ -4,16 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Middagsslumparen</title>
-<style>
-  body { font-family: system-ui, sans-serif; background: #fff4e0; color: #3a2417; max-width: 26rem; margin: 0 auto; padding: 1.5rem; text-align: center; }
-  button { font: inherit; border: 0; border-radius: 999px; padding: .8rem 1.4rem; background: #e8572a; color: #fff; cursor: pointer; }
-  #resultat { font-size: 1.8rem; font-weight: 700; min-height: 2.5rem; margin: 1.5rem 0; }
-  form { display: flex; gap: .5rem; margin-top: 2rem; }
-  input { flex: 1; min-width: 0; font: inherit; padding: .7rem; border: 2px solid #f2b441; border-radius: .7rem; }
-  ul { list-style: none; padding: 0; }
-  li { display: flex; justify-content: space-between; align-items: center; background: #fff; border-radius: .7rem; padding: .5rem .8rem; margin: .4rem 0; }
-  li button { background: none; color: #b33; padding: .3rem .6rem; }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <h1>Vad blir det till middag?</h1>
@@ -24,41 +15,7 @@
   <button>Lägg till</button>
 </form>
 <ul id="lista"></ul>
-<script>
-  let ratter = ["Tacos", "Pasta pesto", "Köttbullar med potatismos", "Linssoppa", "Lax i ugn"];
-  try {
-    const sparad = JSON.parse(localStorage.getItem("ratter"));
-    if (Array.isArray(sparad)) ratter = sparad;
-  } catch (e) {}
-  const $ = id => document.getElementById(id);
-
-  function visa() {
-    try { localStorage.setItem("ratter", JSON.stringify(ratter)); } catch (e) {}
-    $("lista").replaceChildren(...ratter.map((ratt, i) => {
-      const li = document.createElement("li");
-      const knapp = document.createElement("button");
-      knapp.textContent = "✕";
-      knapp.setAttribute("aria-label", "Ta bort " + ratt);
-      knapp.onclick = () => { ratter.splice(i, 1); visa(); };
-      li.append(ratt, knapp);
-      return li;
-    }));
-  }
-
-  $("slumpa").onclick = () => {
-    const forra = $("resultat").textContent;
-    const val = ratter.length > 1 ? ratter.filter(r => r !== forra) : ratter;
-    $("resultat").textContent = val.length ? val[Math.floor(Math.random() * val.length)] : "Lägg till en rätt först";
-  };
-
-  $("form").onsubmit = e => {
-    e.preventDefault();
-    const ratt = $("ny").value.trim();
-    if (ratt) { ratter.push(ratt); visa(); }
-    $("ny").value = "";
-  };
-
-  visa();
-</script>
+<script src="logic.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

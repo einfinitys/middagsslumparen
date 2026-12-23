@@ -1,0 +1,8 @@
+body { font-family: system-ui, sans-serif; background: #fff4e0; color: #3a2417; max-width: 26rem; margin: 0 auto; padding: 1.5rem; text-align: center; }
+button { font: inherit; border: 0; border-radius: 999px; padding: .8rem 1.4rem; background: #e8572a; color: #fff; cursor: pointer; }
+#resultat { font-size: 1.8rem; font-weight: 700; min-height: 2.5rem; margin: 1.5rem 0; }
+form { display: flex; gap: .5rem; margin-top: 2rem; }
+input { flex: 1; min-width: 0; font: inherit; padding: .7rem; border: 2px solid #f2b441; border-radius: .7rem; }
+ul { list-style: none; padding: 0; }
+li { display: flex; justify-content: space-between; align-items: center; background: #fff; border-radius: .7rem; padding: .5rem .8rem; margin: .4rem 0; }
+li button { background: none; color: #b33; padding: .3rem .6rem; }

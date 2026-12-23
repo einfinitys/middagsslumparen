@@ -4,13 +4,17 @@ En liten webbsida som slumpar fram vad du ska äta till middag. Du kan lägga ti
 
 **Live:** https://middagsslumparen.einfinitys.workers.dev/
 
-## Så fungerar det
-- `public/index.html` är hela appen (HTML, CSS och JavaScript i en fil).
-- `wrangler.jsonc` talar om för Cloudflare att `public/` ska publiceras.
-- Varje ändring som pushas till `main` publiceras automatiskt av Cloudflare, oftast inom en minut.
+## Struktur
+- `public/`: själva sidan (`index.html`, `style.css`, `logic.js`, `app.js`)
+- `tests/` och `scripts/check.js`: kontroll som körs före varje push (`node scripts/check.js`)
+- `wrangler.jsonc`: talar om för Cloudflare att `public/` ska publiceras
+- `CLAUDE.md`: spelregler för hur vi bygger
 
 ## Arbetssätt
-Byggs med vibe kodning: ändringar beskrivs i chatten med Claude, som skriver koden och skickar den hit.
+Byggs med vibe kodning: ändringar beskrivs i chatten med Claude, som skriver koden.
+1. Ändringen byggs i en egen gren och kontrolleras med `node scripts/check.js`.
+2. Grenen pushas och Cloudflare skapar en provadress.
+3. Efter godkännande slås den ihop med `main`, och Cloudflare publicerar sidan automatiskt.
 
 ## Idéer att bygga vidare på
 - [ ] Andra färger och en liten animation när det slumpas
@@ -19,4 +23,5 @@ Byggs med vibe kodning: ändringar beskrivs i chatten med Claude, som skriver ko
 - [ ] Fler starträtter
 
 ## Ändringslogg
+- 2026-12-23: Ny struktur: sidan delad i flera filer, tester, kontrollskript och projektregler.
 - 2026-12-16: Första versionen publicerad.
