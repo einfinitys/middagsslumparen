@@ -38,4 +38,11 @@ assert.throws(() => andra(bas, { typ: "laggTill", namn: "__proto__" }));
 assert.throws(() => andra(bas, { typ: "annat" }));
 assert.deepStrictEqual(bas, { ratter: ["A"], recept: {} });
 
+// bilder
+const foto = andra(bas, { typ: "recept", ratt: "A", bildId: "1" });
+assert.strictEqual(foto.recept.A.bild, "1");
+assert.strictEqual(andra(foto, { typ: "recept", ratt: "A", text: "Koka" }).recept.A.bild, "1");
+assert.deepStrictEqual(andra(foto, { typ: "recept", ratt: "A", bildId: null }).recept, {});
+assert.strictEqual(andra(bas, { typ: "flytta", ratter: ["C"], recept: { C: { text: "x", bild: "påhittad" } } }).recept.C.bild, undefined);
+
 console.log("Tester: OK");

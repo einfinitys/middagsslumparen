@@ -2,6 +2,8 @@
 let ratter = [];
 let recept = {};
 let oppen = "";
+// undefined = behåll bilden, null = ta bort den, annars en ny bild.
+let nyBild;
 
 const $ = id => document.getElementById(id);
 const harRecept = ratt => Object.hasOwn(recept, ratt);
@@ -52,6 +54,38 @@ function rattKnapp(ratt) {
   return knapp;
 }
 
+function visaBild(adress) {
+  $("bild").hidden = !adress;
+  $("tabortbild").hidden = !adress;
+  if (adress) $("bild").src = adress;
+  else $("bild").removeAttribute("src");
+}
+
+// Förminskar fotot så att det tar lite plats. Platsuppgifter i fotot följer inte med.
+async function forminska(fil) {
+  const adress = URL.createObjectURL(fil);
+  try {
+    const foto = new Image();
+    foto.src = adress;
+    await foto.decode();
+    for (let max = 1000; max >= 300; max -= 200) {
+      const skala = Math.min(1, max / Math.max(foto.width, foto.height));
+      const duk = document.createElement("canvas");
+      duk.width = Math.max(1, Math.round(foto.width * skala));
+      duk.height = Math.max(1, Math.round(foto.height * skala));
+      const rita = duk.getContext("2d");
+      rita.fillStyle = "#fff";
+      rita.fillRect(0, 0, duk.width, duk.height);
+      rita.drawImage(foto, 0, 0, duk.width, duk.height);
+      const data = duk.toDataURL("image/jpeg", 0.75);
+      if (data.length <= 350000) return data;
+    }
+    throw new Error("för stor");
+  } finally {
+    URL.revokeObjectURL(adress);
+  }
+}
+
 function visaRecept(ratt) {
   oppen = ratt;
   const r = harRecept(ratt) ? recept[ratt] : {};
@@ -59,6 +93,10 @@ function visaRecept(ratt) {
   $("recepttext").value = r.text || "";
   $("receptlank").value = r.lank || "";
   $("receptfel").textContent = "";
+  nyBild = undefined;
+  $("bildfil").value = "";
+  $("spara").disabled = false;
+  visaBild(r.bild ? "/api/bild/" + r.bild : "");
   const lank = sakerLank(r.lank || "");
   $("oppna").hidden = !lank;
   if (lank) $("oppna").href = lank;
@@ -101,9 +139,31 @@ $("receptform").onsubmit = async e => {
     $("receptfel").textContent = "Länken ser inte rätt ut. Den ska vara en webbadress.";
     return;
   }
-  const fel = await skicka({ typ: "recept", ratt: oppen, text: $("recepttext").value, lank: $("receptlank").value });
+  $("spara").disabled = true;
+  const fel = await skicka({ typ: "recept", ratt: oppen, text: $("recepttext").value, lank: $("receptlank").value, bild: nyBild });
+  $("spara").disabled = false;
   if (fel) $("receptfel").textContent = fel;
   else $("receptruta").close();
+};
+
+$("bildfil").onchange = async () => {
+  const fil = $("bildfil").files[0];
+  if (!fil) return;
+  $("spara").disabled = true;
+  $("receptfel").textContent = "";
+  try {
+    nyBild = await forminska(fil);
+    visaBild(nyBild);
+  } catch (e) {
+    $("receptfel").textContent = "Bilden gick inte att läsa. Prova en annan.";
+  }
+  $("spara").disabled = false;
+};
+
+$("tabortbild").onclick = () => {
+  nyBild = null;
+  $("bildfil").value = "";
+  visaBild("");
 };
 
 $("stang").onclick = () => $("receptruta").close();

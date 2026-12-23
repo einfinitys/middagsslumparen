@@ -1,6 +1,6 @@
 # Middagsslumparen
 
-En liten webbsida som slumpar fram vad du ska äta till middag. Du kan lägga till och ta bort egna rätter och skriva recept till dem (text och länk). Listan är gemensam för alla enheter. Alla med adressen kan se den, men för att ändra krävs en gemensam kod.
+En liten webbsida som slumpar fram vad du ska äta till middag. Du kan lägga till och ta bort egna rätter och skriva recept till dem (text, länk och bild). Listan är gemensam för alla enheter. Alla med adressen kan se den, men för att ändra krävs en gemensam kod.
 
 **Live:** https://middagsslumparen.einfinitys.workers.dev/
 
@@ -23,11 +23,12 @@ Byggs med vibe kodning: ändringar beskrivs i chatten med Claude, som skriver ko
 - [ ] Filter, till exempel vegetariskt eller snabbt
 - [ ] Veckomeny som slumpar måndag till söndag
 - [ ] Fler starträtter
-- [ ] Bild till receptet
+- [x] Bild till receptet
 - [x] Gemensam lista mellan enheter
 - [ ] Säkerhetskopia av den gemensamma listan
 
 ## Ändringslogg
+- 2026-12-23: Bild till receptet: eget foto, förminskat innan det sparas.
 - 2026-12-23: Gemensam lista och recept för alla enheter, med kod för att ändra.
 - 2026-12-23: Lade till `src/index.js` så att hemligheter kan läggas in i Cloudflare. Sidan fungerar som förut.
 - 2026-12-23: Recept: klicka på en rätt och spara text och länk.

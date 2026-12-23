@@ -18,3 +18,8 @@ textarea { font: inherit; padding: .7rem; border: 2px solid #f2b441; border-radi
 #receptlank { flex: none; }
 #receptfel { color: #b33; margin: 0; }
 .knappar { display: flex; justify-content: space-between; }
+#bild { max-width: 100%; max-height: 40vh; object-fit: contain; border-radius: .7rem; }
+#bild[hidden] { display: none; }
+#bildfil { flex: none; border: 0; padding: 0; }
+#tabortbild { align-self: flex-start; background: none; color: #b33; padding: 0; }
+button:disabled { opacity: .5; }

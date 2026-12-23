@@ -44,12 +44,14 @@ function andra(data, andring) {
     if (rent.length > 100 || rent === "__proto__") throw new Error("Namnet går inte att använda.");
     return rent;
   };
-  const sparaRecept = (ratt, r) => {
+  // bildId: en sträng byter bild, null tar bort den, inget alls behåller den.
+  const sparaRecept = (ratt, r, bildId) => {
     const text = String((r && r.text) || "").trim();
     const lank = sakerLank((r && r.lank) || "");
     if (lank === null) throw new Error("Länken ser inte rätt ut.");
     if (text.length > 5000 || lank.length > 1000) throw new Error("Receptet är för långt.");
-    if (text || lank) recept[ratt] = { text, lank };
+    const bild = bildId === undefined ? (Object.hasOwn(recept, ratt) && recept[ratt].bild) : bildId;
+    if (text || lank || bild) recept[ratt] = bild ? { text, lank, bild } : { text, lank };
     else delete recept[ratt];
   };
   const nyRatt = v => {
@@ -65,7 +67,7 @@ function andra(data, andring) {
     if (!ratter.includes(andring.namn)) delete recept[andring.namn];
   } else if (andring.typ === "recept") {
     if (!ratter.includes(andring.ratt)) throw new Error("Rätten finns inte längre.");
-    sparaRecept(andring.ratt, andring);
+    sparaRecept(andring.ratt, andring, andring.bildId);
   } else if (andring.typ === "flytta") {
     // Lägger bara till det som saknas, skriver aldrig över.
     for (const v of Array.isArray(andring.ratter) ? andring.ratter : []) {

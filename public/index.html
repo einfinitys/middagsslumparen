@@ -21,6 +21,10 @@
 <dialog id="receptruta" aria-labelledby="receptnamn">
   <form id="receptform">
     <h2 id="receptnamn"></h2>
+    <img id="bild" alt="Bild på rätten" hidden>
+    <label for="bildfil">Bild</label>
+    <input id="bildfil" type="file" accept="image/*">
+    <button type="button" id="tabortbild" hidden>Ta bort bilden</button>
     <label for="recepttext">Recept</label>
     <textarea id="recepttext" rows="8" placeholder="Ingredienser och gör så här"></textarea>
     <label for="receptlank">Länk till recept</label>
@@ -29,7 +33,7 @@
     <p id="receptfel" role="alert"></p>
     <div class="knappar">
       <button type="button" id="stang">Stäng</button>
-      <button>Spara</button>
+      <button id="spara">Spara</button>
     </div>
   </form>
 </dialog>
