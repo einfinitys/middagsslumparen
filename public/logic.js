@@ -20,4 +20,18 @@ function taBort(ratter, index) {
   return ratter.filter((_, i) => i !== index);
 }
 
-if (typeof module !== "undefined") module.exports = { valjRatt, laggTill, taBort };
+// Gör i ordning en receptlänk. Tom text ger "", otillåtna länkar ger null.
+// Bara http och https släpps igenom, så att en länk inte kan köra kod.
+function sakerLank(text) {
+  let lank = String(text).trim();
+  if (!lank) return "";
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(lank)) lank = "https://" + lank;
+  try {
+    const url = new URL(lank);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+if (typeof module !== "undefined") module.exports = { valjRatt, laggTill, taBort, sakerLank };

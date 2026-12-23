@@ -6,3 +6,15 @@ input { flex: 1; min-width: 0; font: inherit; padding: .7rem; border: 2px solid 
 ul { list-style: none; padding: 0; }
 li { display: flex; justify-content: space-between; align-items: center; background: #fff; border-radius: .7rem; padding: .5rem .8rem; margin: .4rem 0; }
 li button { background: none; color: #b33; padding: .3rem .6rem; }
+.ratt { background: none; color: inherit; padding: .2rem; border-radius: .4rem; text-align: left; overflow-wrap: anywhere; }
+#resultat .ratt { font-weight: inherit; text-decoration: underline; text-align: center; }
+li .ratt { flex: 1; }
+li .ratt[data-recept]::after { content: " 📖"; }
+dialog { box-sizing: border-box; width: min(26rem, 92vw); border: 0; border-radius: 1rem; padding: 1.2rem; background: #fff4e0; color: inherit; }
+dialog::backdrop { background: rgb(0 0 0 / .4); }
+#receptform { display: flex; flex-direction: column; gap: .5rem; margin: 0; text-align: left; }
+#receptform h2 { margin: 0; overflow-wrap: anywhere; }
+textarea { font: inherit; padding: .7rem; border: 2px solid #f2b441; border-radius: .7rem; resize: vertical; }
+#receptlank { flex: none; }
+#receptfel { color: #b33; margin: 0; }
+.knappar { display: flex; justify-content: space-between; }

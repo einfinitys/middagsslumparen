@@ -9,12 +9,28 @@
 <body>
 <h1>Vad blir det till middag?</h1>
 <p id="resultat" aria-live="polite">🍽️</p>
+<p id="tips" hidden>Klicka på rätten för att se receptet</p>
 <button id="slumpa">Slumpa middag</button>
 <form id="form">
   <input id="ny" placeholder="Lägg till en rätt" aria-label="Ny rätt" required>
   <button>Lägg till</button>
 </form>
 <ul id="lista"></ul>
+<dialog id="receptruta" aria-labelledby="receptnamn">
+  <form id="receptform">
+    <h2 id="receptnamn"></h2>
+    <label for="recepttext">Recept</label>
+    <textarea id="recepttext" rows="8" placeholder="Ingredienser och gör så här"></textarea>
+    <label for="receptlank">Länk till recept</label>
+    <input id="receptlank" inputmode="url" placeholder="https://...">
+    <a id="oppna" target="_blank" rel="noopener noreferrer" hidden>Öppna länken ↗</a>
+    <p id="receptfel" role="alert"></p>
+    <div class="knappar">
+      <button type="button" id="stang">Stäng</button>
+      <button>Spara</button>
+    </div>
+  </form>
+</dialog>
 <script src="logic.js"></script>
 <script src="app.js"></script>
 </body>
