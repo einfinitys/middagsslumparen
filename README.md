@@ -29,6 +29,7 @@ Byggs med vibe kodning: ändringar beskrivs i chatten med Claude, som skriver ko
 
 ## Ändringslogg
 - 2026-12-23: Gemensam lista och recept för alla enheter, med kod för att ändra.
+- 2026-12-23: Lade till `src/index.js` så att hemligheter kan läggas in i Cloudflare. Sidan fungerar som förut.
 - 2026-12-23: Recept: klicka på en rätt och spara text och länk.
 - 2026-12-23: Rättade provadressen: lade till `previews` i `wrangler.jsonc`.
 - 2026-12-23: Ny struktur: sidan delad i flera filer, tester, kontrollskript och projektregler.
